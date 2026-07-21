@@ -34,10 +34,18 @@ Deploys anywhere that serves static files (GitHub Pages, Cloudflare Pages, Netli
 
 ## Contributing
 
-Add an entry, fix an error, improve the site — all as pull requests. Read
-[CONTRIBUTING.md](CONTRIBUTING.md) first: it defines the entry format and the sourcing
-standards every entry must meet. Corrections are part of the record too: if you believe an
-entry is wrong or unfair, open an issue with sources.
+Three paths, in increasing order of technical involvement — all governed by the same
+sourcing standards in [CONTRIBUTING.md](CONTRIBUTING.md):
+
+1. **Anonymous form** (no account, no identity needed):
+   [wewillalwaysremember.in/contribute](https://wewillalwaysremember.in/contribute) —
+   submissions become public, labelled issues on this repo
+2. **Guided issue forms** (GitHub account, no code): suggest an entry or report an error
+3. **Pull requests**: each event is one Markdown file with a build-enforced schema —
+   or adopt an approved `entry-suggestion` issue and turn it into an entry
+
+Corrections are part of the record too: if you believe an entry is wrong or unfair, use
+any of the three paths — with sources.
 
 ## License
 

@@ -2,6 +2,24 @@
 
 This site is only as strong as its credibility. Every rule below exists to protect that.
 
+## Not technical? You can still contribute
+
+You don't need to know git — or have an account anywhere — to add to the record:
+
+- **Anonymous form** (no account, no identity):
+  [wewillalwaysremember.in/contribute](https://wewillalwaysremember.in/contribute).
+  Your submission becomes a public issue here, labelled `entry-suggestion` or
+  `correction` plus `via-form`, so the review queue itself is auditable. Maintainers
+  verify the sources and draft the entry.
+- **GitHub issue form** (account, but no code): use the
+  [Suggest a new entry](../../issues/new?template=new-entry.yml) or
+  [Report an error](../../issues/new?template=correction.yml) forms.
+
+The sourcing and neutrality rules below apply to every submission, whatever the path.
+Developers can also adopt an approved
+[`entry-suggestion` issue](../../issues?q=is%3Aissue+is%3Aopen+label%3Aentry-suggestion)
+and raise the PR that turns it into an entry.
+
 ## Adding an event
 
 Create one Markdown file in `src/content/events/`, named `YYYY-short-slug.md`

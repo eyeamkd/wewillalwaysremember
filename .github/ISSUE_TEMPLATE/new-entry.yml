@@ -1,0 +1,87 @@
+name: Suggest a new entry
+description: Propose an event for the record — no coding needed. Maintainers will draft the entry from what you provide.
+title: '[Entry] '
+labels: ['entry-suggestion']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for adding to the record. Fill in what you can — **sources matter most**.
+        An entry cannot be published without at least one verifiable source (official
+        report, court record, or established news organisation).
+  - type: input
+    id: event-title
+    attributes:
+      label: What happened — in one line
+      placeholder: 'e.g. Bridge collapsed in X after repeated warnings were ignored'
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did it happen?
+      placeholder: 'e.g. 9 July 2025, or "2020 to 2021"'
+    validations:
+      required: true
+  - type: input
+    id: government
+    attributes:
+      label: Which government was in power?
+      description: Centre or state, with the party — e.g. "NDA — Narendra Modi" or "Congress — Siddaramaiah (Karnataka)"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - corruption
+        - policy-failure
+        - civil-liberties
+        - electoral
+        - institutional
+        - negligence
+        - not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: How far has the legal/official record gone?
+      description: Be honest — allegation is not conviction. Pick "not sure" if unsure.
+      options:
+        - alleged (reported, but no official or judicial finding yet)
+        - under-investigation (probe or trial in progress)
+        - acquitted (a court acquitted the accused)
+        - convicted (a court convicted the accused)
+        - judicially-confirmed (a constitutional court confirmed the wrongdoing)
+        - documented (established historical/policy record)
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened — the details
+      description: What happened, what official bodies found, and where the matter stands now. Neutral language only.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (at least one link, more is better)
+      description: 'Links to official reports (CAG, commissions), court judgments, or established news organisations. Social media posts and unsourced blogs are not accepted.'
+      placeholder: |
+        https://...
+        https://...
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: The record's rules
+      options:
+        - label: My sources are official reports, court records, or established news organisations — not social media or unsourced blogs.
+          required: true
+        - label: I understand entries use neutral language and honest status labels, and that maintainers may edit or decline the suggestion.
+          required: true

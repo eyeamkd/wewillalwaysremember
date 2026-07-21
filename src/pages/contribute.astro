@@ -1,0 +1,281 @@
+---
+import Base from '../layouts/Base.astro';
+
+const repo = 'https://github.com/eyeamkd/wewillalwaysremember';
+// Cloudflare Worker that turns anonymous form submissions into public GitHub issues.
+const submitEndpoint = 'https://wwar-submit.wewillalwaysremember.workers.dev';
+---
+
+<Base title="Contribute — We Will Always Remember">
+  <div class="page">
+    <h1>Add to the record</h1>
+    <p>
+      This record is only as complete as the citizens who maintain it. You do not need to be
+      a programmer — you do not need an account anywhere, and you do not need to identify
+      yourself. Whatever the path, one rule is absolute:
+      <strong>every entry needs sources</strong> — official reports, court records, or
+      established news organisations.
+    </p>
+
+    <div class="contrib-paths">
+      <section class="contrib-card" id="form-card">
+        <h2>🕊️ &nbsp;Anonymous form — for everyone</h2>
+        <p>
+          No account, no email, no name. Your submission becomes a
+          <strong>public GitHub issue</strong> on the record's repository — visible to all,
+          so even the review process is auditable. A maintainer verifies the sources and
+          drafts the entry.
+        </p>
+
+        <form id="submit-form" novalidate>
+          <div class="f-row f-radio">
+            <label><input type="radio" name="kind" value="entry" checked /> Suggest a new entry</label>
+            <label><input type="radio" name="kind" value="correction" /> Report an error in an entry</label>
+          </div>
+          <div class="f-row">
+            <label for="f-title">What happened — in one line <span class="req">*</span></label>
+            <input id="f-title" name="title" type="text" maxlength="140" required />
+          </div>
+          <div class="f-row">
+            <label for="f-details" id="details-label">The details — what happened, what official bodies found</label>
+            <textarea id="f-details" name="details" rows="5" maxlength="4000"></textarea>
+          </div>
+          <div class="f-grid">
+            <div class="f-row">
+              <label for="f-when">When did it happen?</label>
+              <input id="f-when" name="when" type="text" maxlength="200" placeholder="e.g. 9 July 2025" />
+            </div>
+            <div class="f-row">
+              <label for="f-gov">Government in power</label>
+              <input id="f-gov" name="government" type="text" maxlength="200" placeholder="e.g. NDA — Narendra Modi" />
+            </div>
+          </div>
+          <div class="f-row">
+            <label for="f-sources">Sources — links to reports, judgments, or established news <span class="req">*</span></label>
+            <textarea
+              id="f-sources"
+              name="sources"
+              rows="3"
+              maxlength="4000"
+              required
+              placeholder="https://…&#10;https://…"></textarea>
+          </div>
+          <div class="f-row">
+            <label for="f-credit">Your name — optional, only if you want credit</label>
+            <input id="f-credit" name="credit" type="text" maxlength="120" placeholder="Leave blank to stay anonymous" />
+          </div>
+          <!-- Honeypot: humans never see or fill this. -->
+          <div class="f-trap" aria-hidden="true">
+            <label for="f-website">Website</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button class="contrib-btn f-submit" type="submit" id="f-btn">Submit to the record</button>
+          <p class="f-status" id="f-status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="contrib-card">
+        <h2>📝 &nbsp;GitHub form — no coding needed</h2>
+        <p>
+          If you have a free GitHub account, a guided issue form asks the right questions and
+          lets you follow the discussion on your suggestion.
+        </p>
+        <p>
+          <a class="contrib-btn" href={`${repo}/issues/new?template=new-entry.yml`} rel="noopener">
+            Suggest a new entry
+          </a>
+          <a class="contrib-btn" href={`${repo}/issues/new?template=correction.yml`} rel="noopener">
+            Report an error
+          </a>
+        </p>
+      </section>
+
+      <section class="contrib-card">
+        <h2>🔧 &nbsp;Pull request — for the technical</h2>
+        <p>
+          Each event is one Markdown file with a strict, build-enforced schema. Fork the
+          <a href={repo} rel="noopener">repository</a>, add your entry under
+          <code>src/content/events/</code>, and open a PR — or pick up an approved
+          <a href={`${repo}/issues?q=is%3Aissue+is%3Aopen+label%3Aentry-suggestion`} rel="noopener">
+            entry suggestion</a> and turn it into an entry. The format and sourcing standards
+          are in <a href={`${repo}/blob/main/CONTRIBUTING.md`} rel="noopener">CONTRIBUTING.md</a>.
+        </p>
+      </section>
+    </div>
+
+    <h2>What happens to every submission</h2>
+    <ul>
+      <li>It becomes a public, labelled issue — the queue itself is open to audit.</li>
+      <li>Sources are checked. No verifiable sources, no entry — regardless of who suggests it.</li>
+      <li>Entries are drafted in neutral language with an honest status label — <em>alleged</em> is never dressed up as <em>convicted</em>.</li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .contrib-paths {
+    display: grid;
+    gap: 1rem;
+    margin: 1.6rem 0 2rem;
+  }
+  .contrib-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem;
+  }
+  .contrib-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+  .contrib-btn {
+    display: inline-block;
+    margin: 0.35rem 0.5rem 0.15rem 0;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+  .contrib-btn:hover {
+    background: var(--accent);
+    color: #14110a;
+    text-decoration: none;
+  }
+
+  /* form */
+  .f-row {
+    margin: 0.85rem 0 0;
+  }
+  .f-row label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+  }
+  .f-radio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+  }
+  .f-radio label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: var(--text);
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .f-radio input,
+  .f-row input[type='radio'] {
+    accent-color: var(--accent);
+  }
+  .f-row input[type='text'],
+  .f-row textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    padding: 0.55rem 0.7rem;
+  }
+  .f-row input:focus,
+  .f-row textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .f-grid {
+    display: grid;
+    gap: 0 0.8rem;
+  }
+  @media (min-width: 560px) {
+    .f-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .req {
+    color: var(--accent);
+  }
+  .f-trap {
+    position: absolute;
+    left: -9999px;
+    height: 0;
+    overflow: hidden;
+  }
+  .f-submit {
+    margin-top: 1.1rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .f-submit:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .f-status {
+    font-size: 0.88rem;
+    margin: 0.6rem 0 0;
+    color: var(--text-dim);
+  }
+  .f-status a {
+    color: var(--accent);
+  }
+</style>
+
+<script define:vars={{ submitEndpoint }}>
+  const form = document.getElementById('submit-form');
+  const btn = document.getElementById('f-btn');
+  const status = document.getElementById('f-status');
+  const detailsLabel = document.getElementById('details-label');
+
+  for (const r of form.querySelectorAll('input[name="kind"]')) {
+    r.addEventListener('change', () => {
+      detailsLabel.textContent =
+        r.value === 'correction' && r.checked
+          ? 'Which entry, and what is wrong or outdated?'
+          : 'The details — what happened, what official bodies found';
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+
+    if (!payload.title?.trim()) {
+      status.textContent = 'Please describe what happened in one line.';
+      return;
+    }
+    if (!/https?:\/\/\S{4,}/.test(payload.sources || '')) {
+      status.textContent =
+        'At least one source link is required — the record cannot accept unsourced submissions.';
+      return;
+    }
+
+    btn.disabled = true;
+    status.textContent = 'Submitting…';
+    try {
+      const res = await fetch(submitEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (out.ok) {
+        form.reset();
+        status.innerHTML = out.url
+          ? `Recorded. Your submission is now a public issue: <a href="${out.url}" rel="noopener">follow it here</a>. Thank you for remembering.`
+          : 'Recorded. Thank you for remembering.';
+      } else {
+        status.textContent = out.error || 'Something went wrong — please try again.';
+      }
+    } catch {
+      status.textContent = 'Could not reach the submission service — please try again in a minute.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>

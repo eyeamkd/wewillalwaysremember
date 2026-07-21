@@ -1,0 +1,31 @@
+name: Report an error or request a correction
+description: Believe an entry is wrong, unfair, or outdated? Corrections are part of the record too.
+title: '[Correction] '
+labels: ['correction']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An accurate record includes corrections and exonerations. If a verdict has landed,
+        an appeal has succeeded, or a fact is wrong — tell us, with sources.
+  - type: input
+    id: entry
+    attributes:
+      label: Which entry?
+      placeholder: 'e.g. https://wewillalwaysremember.in/events/2008-2g-spectrum'
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or outdated?
+      description: Quote the specific sentence or figure if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources supporting the correction
+      description: Official reports, court records, or established news organisations.
+    validations:
+      required: true
