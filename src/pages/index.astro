@@ -45,10 +45,27 @@ for (const e of events) {
       placeholder="Search the record…"
       autocomplete="off"
     />
-    <div class="chip-row" data-filter="government" role="group" aria-label="Filter by government">
+    <div class="gov-filter">
       <span class="chip-label">Government</span>
-      <button class="chip" data-value="" aria-pressed="true">All</button>
-      {governments.map((g) => <button class="chip" data-value={g} aria-pressed="false">{g}</button>)}
+      <details class="dropdown" id="gov-dd">
+        <summary data-active="false" aria-label="Filter by government (multiple allowed)">
+          <span class="dd-label" id="gov-label">All governments</span>
+          <svg class="dd-chevron" viewBox="0 0 10 6" aria-hidden="true">
+            <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="dropdown-menu" role="group" aria-label="Governments">
+          {
+            governments.map((g) => (
+              <label class="dd-item">
+                <input type="checkbox" value={g} />
+                <span>{g}</span>
+              </label>
+            ))
+          }
+          <button class="dd-clear" type="button" id="gov-clear">Clear selection — show all</button>
+        </div>
+      </details>
     </div>
     <div class="chip-row" data-filter="category" role="group" aria-label="Filter by category">
       <span class="chip-label">Category</span>
@@ -83,14 +100,16 @@ for (const e of events) {
   const groups = [...document.querySelectorAll<HTMLElement>('.year-group')];
   const empty = document.getElementById('empty')!;
   const search = document.getElementById('search') as HTMLInputElement;
-  const active: Record<string, string> = { government: '', category: '' };
+
+  let activeCategory = '';
+  const selectedGovs = new Set<string>();
 
   function apply() {
     const q = search.value.trim().toLowerCase();
     let shown = 0;
     for (const card of cards) {
-      const okGov = !active.government || card.dataset.government === active.government;
-      const okCat = !active.category || card.dataset.category === active.category;
+      const okGov = selectedGovs.size === 0 || selectedGovs.has(card.dataset.government ?? '');
+      const okCat = !activeCategory || card.dataset.category === activeCategory;
       const okText = !q || (card.dataset.search ?? '').includes(q);
       const show = okGov && okCat && okText;
       card.hidden = !show;
@@ -102,12 +121,48 @@ for (const e of events) {
     empty.style.display = shown ? 'none' : 'block';
   }
 
+  /* Government multi-select dropdown */
+  const govDd = document.getElementById('gov-dd') as HTMLElement & { open: boolean };
+  const govSummary = govDd.querySelector('summary')!;
+  const govLabel = document.getElementById('gov-label')!;
+  const govBoxes = [...govDd.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+
+  function updateGovUI() {
+    const n = selectedGovs.size;
+    govLabel.textContent =
+      n === 0 ? 'All governments' : n === 1 ? [...selectedGovs][0] : `${n} governments`;
+    govSummary.setAttribute('data-active', String(n > 0));
+  }
+
+  for (const box of govBoxes) {
+    box.addEventListener('change', () => {
+      box.checked ? selectedGovs.add(box.value) : selectedGovs.delete(box.value);
+      updateGovUI();
+      apply();
+    });
+  }
+
+  document.getElementById('gov-clear')!.addEventListener('click', () => {
+    selectedGovs.clear();
+    for (const box of govBoxes) box.checked = false;
+    updateGovUI();
+    apply();
+    govDd.open = false;
+  });
+
+  document.addEventListener('click', (e) => {
+    if (govDd.open && !govDd.contains(e.target as Node)) govDd.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') govDd.open = false;
+  });
+
+  /* Category chips (single-select) */
   for (const row of document.querySelectorAll<HTMLElement>('.chip-row')) {
-    const key = row.dataset.filter!;
     row.addEventListener('click', (e) => {
       const chip = (e.target as HTMLElement).closest<HTMLElement>('.chip');
       if (!chip) return;
-      active[key] = chip.dataset.value ?? '';
+      activeCategory = chip.dataset.value ?? '';
       for (const c of row.querySelectorAll('.chip')) {
         c.setAttribute('aria-pressed', String(c === chip));
       }
