@@ -1,0 +1,19 @@
+---
+interface Props {
+  status: string;
+}
+const { status } = Astro.props;
+
+const LABELS: Record<string, string> = {
+  alleged: 'Alleged',
+  'under-investigation': 'Under investigation',
+  acquitted: 'Acquitted in court',
+  convicted: 'Convicted',
+  'judicially-confirmed': 'Judicially confirmed',
+  documented: 'Documented record',
+};
+---
+
+<span class={`badge badge-${status}`} title="How far the legal/historical record has gone">
+  {LABELS[status] ?? status}
+</span>

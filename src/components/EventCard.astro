@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const { title, dateDisplay, government, category, status, summary, sources, tags } = event.data;
+
+const searchText = [title, summary, government, category, status, ...tags]
+  .join(' ')
+  .toLowerCase();
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<article
+  class="event-card"
+  data-government={government}
+  data-category={category}
+  data-search={searchText}
+>
+  <div class="event-meta">
+    <span>{dateDisplay}</span>
+    <span class="badge badge-cat">{category.replace('-', ' ')}</span>
+    <StatusBadge status={status} />
+  </div>
+  <h3 class="event-title">
+    <a href={`${base}/events/${event.id}`}>{title}</a>
+  </h3>
+  <p class="event-summary">{summary}</p>
+  <div class="event-foot">
+    <span class="gov-tag">{government}</span>
+    <span class="src-count">{sources.length} {sources.length === 1 ? 'source' : 'sources'}</span>
+  </div>
+</article>
