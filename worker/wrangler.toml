@@ -4,3 +4,11 @@ compatibility_date = "2026-07-01"
 
 # Secrets (set via `wrangler secret put`):
 #   GITHUB_TOKEN — fine-grained PAT, Issues: Read and write on eyeamkd/wewillalwaysremember only
+
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "VisitCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VisitCounter"]

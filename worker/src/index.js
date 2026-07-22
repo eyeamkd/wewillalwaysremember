@@ -4,7 +4,12 @@
  * Receives a JSON POST from the site's contribute form and creates a public
  * GitHub issue on the record's repository. No submitter identity is required
  * or stored; the issue is created by the record's own bot token.
+ *
+ * Also serves /count — the site-wide visitor counter (GET reads, POST
+ * increments). Only a bare number is stored; no visitor data of any kind.
  */
+
+import { DurableObject } from 'cloudflare:workers';
 
 const REPO = 'eyeamkd/wewillalwaysremember';
 const ALLOWED_ORIGINS = [
@@ -21,7 +26,7 @@ const MAX_BODY_TOTAL = 12000;
 function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
   };
@@ -36,12 +41,43 @@ function json(data, status, origin) {
 
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 
+/**
+ * Single Durable Object holding the site-wide visitor count. A DO serializes
+ * its requests, so concurrent visits can't lose increments the way a KV
+ * read-modify-write would.
+ */
+export class VisitCounter extends DurableObject {
+  async increment() {
+    const count = ((await this.ctx.storage.get('count')) || 0) + 1;
+    await this.ctx.storage.put('count', count);
+    return count;
+  }
+
+  async current() {
+    return (await this.ctx.storage.get('count')) || 0;
+  }
+}
+
+async function handleCount(request, env, origin) {
+  const stub = env.COUNTER.getByName('site');
+  if (request.method === 'POST') {
+    return json({ ok: true, count: await stub.increment() }, 200, origin);
+  }
+  if (request.method === 'GET') {
+    return json({ ok: true, count: await stub.current() }, 200, origin);
+  }
+  return json({ ok: false, error: 'GET or POST only' }, 405, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (new URL(request.url).pathname === '/count') {
+      return handleCount(request, env, origin);
     }
     if (request.method !== 'POST') {
       return json({ ok: false, error: 'POST only' }, 405, origin);
